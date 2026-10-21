@@ -1,44 +1,27 @@
 #!
-# -*- coding: utf_8 -*-
+# -*- coding: utf-8 -*-
 
 """
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-26 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
 # General configuration
-g_catalog = g_dbname = 'Derby'
-g_extension = '%sOOo' % g_dbname
-g_identifier = 'io.github.prrvchr.%s' % g_extension
-g_service = '%s.Driver' % g_identifier
-g_resource = 'resource'
-g_basename = 'Driver'
-g_defaultlog = '%sLogger' % g_dbname
-g_errorlog = '%sError'  % g_dbname
+g_catalog = 'Derby'
+g_dbname = g_catalog
+g_extension = f'{g_dbname}OOo'
+g_identifier = f'io.github.prrvchr.{g_extension}'
+g_service = f'{g_identifier}.Driver'
 
 # DataBase configuration
-g_protocol = 'xdbc:derby:'
+g_protocol = 'juda:derby:'
 g_url = 'sdbc:embedded:derby'
 g_user = ''
 g_options = ';user=SA'
@@ -48,8 +31,10 @@ g_path = True
 g_driver = ''
 g_shutdown = ';shutdown=true'
 
-g_disabled = ()
-g_memory = 'xdbc:derby:memory:dbversion;create=true'
+g_memory = 'juda:derby:memory:dbversion;create=true'
 
-# LibreOffice configuration
-g_lover = '24.2'
+g_defaultlog = f'{g_identifier}.Driver'
+g_errorlog = f'{g_identifier}.Error'
+g_basename = 'Driver'
+
+g_version = '1.4.0'
