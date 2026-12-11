@@ -34,10 +34,28 @@ from com.sun.star.awt import XMouseListener
 from com.sun.star.awt.SystemPointer import ARROW
 from com.sun.star.awt.SystemPointer import REFHAND
 
+from com.sun.star.frame import XTerminateListener
+
+from com.sun.star.util import XChangesListener
+
 from com.sun.star.system.SystemShellExecuteFlags import URIS_ONLY
 
 from .helper import createService
 from .helper import executeShell
+
+
+class ChangesListener(unohelper.Base,
+                      XChangesListener):
+    def __init__(self, callback):
+        self._callback = callback
+
+    # XChangesListener
+    def changesOccurred(self, event):
+        if self._callback:
+            self._callback(event)
+
+    def disposing(self, _event):
+        self._callback = None
 
 
 class LinkListener(unohelper.Base,
@@ -77,6 +95,22 @@ class LinkListener(unohelper.Base,
 
     def mouseReleased(self, _event):
         pass
+
+    def disposing(self, _event):
+        pass
+
+
+class TerminateListener(unohelper.Base,
+                        XTerminateListener):
+    def __init__(self, job_cls):
+        self._job_cls = job_cls
+
+    # XTerminateListener
+    def queryTermination(self, _event):
+        pass
+
+    def notifyTermination(self, _event):
+        self._job_cls.terminate()
 
     def disposing(self, _event):
         pass

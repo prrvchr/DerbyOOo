@@ -30,21 +30,25 @@
 import unohelper
 
 from com.sun.star.lang import XServiceInfo
-
 from com.sun.star.task import XAsyncJob
 
-from .dialog.logmanager import LogManager as Manager
+from .listener import TerminateListener
 
-from ..unotool.helper import getJobArguments
-from ..unotool.helper import findFrame
-from ..unotool.helper import notifyDispatch
+from .helper import getDesktop
+from .helper import getJobArguments
+from .helper import notifyDispatch
 
 import traceback
 
 
-class LogManager(unohelper.Base,
-                 XServiceInfo,
-                 XAsyncJob):
+class AsyncJob(unohelper.Base,
+               XServiceInfo,
+               XAsyncJob):
+    _implementation = ''
+    _services = ()
+    _managers = None
+    _listener = None
+
     def __init__(self, ctx):
         self._ctx = ctx
 
@@ -52,18 +56,19 @@ class LogManager(unohelper.Base,
     def executeAsync(self, arguments, listener):
         try:
             kwargs = getJobArguments(arguments)
-            name = kwargs.get('name', None)
-            if name:
-                frame = findFrame(self._ctx, name)
-                if frame:
-                    frame.getContainerWindow().toFront()
+            key = self._getManagerKey(kwargs)
+            if key is not None:
+                managers = self._getManagers()
+                if key in managers:
+                    managers[key].toFront()
                     notifyDispatch(self, kwargs.get('dispatch'))
                 else:
-                    Manager(self._ctx, self, **kwargs)
+                    manager = self._createManager(self._ctx, **kwargs)
+                    if manager is not None:
+                        managers[key] = manager
+                        self._addTerminateListener(self._ctx)
         except Exception:
-            # FIXME: It is essential to notify LibreOffice of
-            # FIXME: the Job's completion so as not to block its loading.
-            print("LogManager.executeAsync() ERROR: %s" % traceback.format_exc())
+            print("%s.executeAsync() ERROR: %s" % (self.__class__.__name__, traceback.format_exc()))
         finally:
             if listener is not None:
                 listener.jobFinished(self, None)
@@ -71,10 +76,49 @@ class LogManager(unohelper.Base,
 
     # XServiceInfo
     def supportsService(self, service):
-        return service in self.getSupportedServiceNames()
+        return service in self._services
 
     def getImplementationName(self):
-        raise NotImplementedError
+        return self._implementation
 
     def getSupportedServiceNames(self):
+        return self._services
+
+    @classmethod
+    def _getManagers(cls):
+        if cls._managers is None:
+            cls._managers = {}
+        return cls._managers
+
+    @classmethod
+    def removeManager(cls, key='default'):
+        managers = cls._getManagers()
+        managers.pop(key, None)
+        if not managers:
+            cls._removeTerminateListener()
+
+    @classmethod
+    def terminate(cls):
+        for manager in list(cls._getManagers().values()):
+            manager.close()
+
+    @classmethod
+    def _addTerminateListener(cls, ctx):
+        if cls._listener is None:
+            cls._ctx = ctx
+            cls._listener = TerminateListener(cls)
+            getDesktop(ctx).addTerminateListener(cls._listener)
+
+    @classmethod
+    def _removeTerminateListener(cls):
+        if cls._listener is not None:
+            getDesktop(cls._ctx).removeTerminateListener(cls._listener)
+            cls._listener = None
+            cls._ctx = None
+
+    # Private methods that must be implemented
+    def _createManager(self, ctx, **kwargs):
         raise NotImplementedError
+
+    def _getManagerKey(self, _kwargs):
+        return 'default'

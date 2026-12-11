@@ -27,20 +27,11 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-import unohelper
+from .dialog.replicatormanager import ReplicatorManager
 
-from com.sun.star.util import XChangesListener
+from ..unotool.asyncjob import AsyncJob
 
 
-class ChangesListener(unohelper.Base,
-                      XChangesListener):
-    def __init__(self, callback):
-        self._callback = callback
-
-    # XChangesListener
-    def changesOccurred(self, event):
-        if self._callback:
-            self._callback(event)
-
-    def disposing(self, _event):
-        self._callback = None
+class ReplicatorJob(AsyncJob):
+    def _createManager(self, ctx, **kwargs):
+        return ReplicatorManager(ctx, self, **kwargs)
